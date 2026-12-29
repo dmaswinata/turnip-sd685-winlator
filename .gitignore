@@ -1,2 +1,4 @@
 mesa_src/
+mesa_build/
+stage/
 *.zip

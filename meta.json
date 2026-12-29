@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "name": "Turnip SD685 Custom (Eden & Winlator)",
-  "description": "Optimized Mesa Turnip Vulkan driver for Snapdragon 685 (Adreno 610) - Eden & Winlator 11.x",
-  "author": "ArchCustomBuild",
-  "packageVersion": "1.0.0",
+  "name": "Turnip SD685 (Adreno 610)",
+  "description": "Mesa Turnip Vulkan driver (KGSL) untuk Snapdragon 685 / Adreno 610",
+  "author": "dmaswinata",
+  "packageVersion": "dev",
   "vendor": "Mesa",
-  "driverVersion": "Vulkan 1.3.296 (Mesa Main)",
-  "minApi": 28,
+  "driverVersion": "dev",
+  "minApi": 29,
   "libraryName": "libvulkan_freedreno.so"
 }
