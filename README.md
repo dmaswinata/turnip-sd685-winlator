@@ -27,7 +27,12 @@ than any other Turnip build of the same Mesa version. See
   since the last `v*` tag, with `SHA256SUMS`. Force one anytime via
   Actions → **Build Turnip driver** → **Run workflow** →
   `force_release`. Before building, CI runs static checks (script
-  syntax, `meta.json` validation, probe compilation).
+  syntax, workflow config, `meta.json` validation, probe compilation).
+- **Latest Mesa preview builds** — the weekly schedule and the
+  `latest_mesa` workflow option build upstream `main` and upload an
+  Actions artifact without publishing a stable release. Stable
+  releases continue to use the exact commit pinned in `MESA_COMMIT`.
+  Treat preview builds as experimental and test them on-device first.
 - **Patches folder** — `build_turnip.sh` applies `patches/*.patch`
   automatically and fails the build if a patch no longer applies.
   None are shipped by default; see `patches/README.md`.
@@ -165,9 +170,11 @@ ANDROID_NDK_HOME=/opt/android-ndk ./build_turnip.sh
 # produces Turnip-SD685-Winlator11.zip and .wcp (verified, flat layout)
 ```
 
-The Mesa version is pinned in `MESA_COMMIT`. To try latest Mesa:
-`MESA_REF=main ./build_turnip.sh`. To package an existing build
-without rebuilding:
+The Mesa version is pinned in `MESA_COMMIT`. To try latest Mesa
+locally, set `MESA_REF=main ./build_turnip.sh`, or use the
+`latest_mesa` option in Actions to get a preview artifact. Preview
+builds use an upstream moving branch and are not reproducible. To
+package an existing build without rebuilding:
 
 ```bash
 ./package_wcp.sh [stage_dir] [output.wcp]   # defaults: ./stage, ./Turnip-SD685-Winlator11.wcp
