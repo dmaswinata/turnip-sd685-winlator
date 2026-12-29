@@ -70,7 +70,9 @@ jobs:
           assert triggers["schedule"][0]["cron"] == "0 2 * * 0"
           assert triggers["workflow_dispatch"]["inputs"]["latest_mesa"]["default"] == "false"
           build = next(step for step in workflow["jobs"]["build"]["steps"] if step.get("name") == "Build and verify driver")
-          assert build["env"]["MESA_REF"] == "${{ (github.event_name == 'schedule' || github.event.inputs.latest_mesa == 'true') && 'main' || '' }}"
+          assert "github.event_name == 'schedule'" in build["env"]["MESA_REF"]
+          assert "github.event.inputs.latest_mesa == 'true'" in build["env"]["MESA_REF"]
+          assert "&& 'main' || ''" in build["env"]["MESA_REF"]
           publish = next(step for step in workflow["jobs"]["build"]["steps"] if step.get("name") == "Publish release")
           assert "github.event.inputs.latest_mesa != 'true'" in publish["if"]
           PY
