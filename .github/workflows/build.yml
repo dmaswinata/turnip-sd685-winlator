@@ -1,0 +1,94 @@
+name: Build Turnip driver
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check release commit count
+        id: commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          PREVIOUS_TAG="$(git describe --tags --abbrev=0 "${GITHUB_SHA}^" 2>/dev/null || true)"
+          if [[ -n "$PREVIOUS_TAG" ]]; then
+            COMMIT_RANGE="${PREVIOUS_TAG}..${GITHUB_SHA}"
+            COMMIT_COUNT="$(git rev-list --count "$COMMIT_RANGE")"
+            git log "$COMMIT_RANGE" --pretty=format:'- %s (%h)' > release-notes.md
+          else
+            COMMIT_COUNT="$(git rev-list --count "$GITHUB_SHA")"
+            git log "$GITHUB_SHA" --pretty=format:'- %s (%h)' > release-notes.md
+          fi
+          if (( COMMIT_COUNT < 3 )); then
+            echo "Release needs at least 3 commits since the previous tag; found ${COMMIT_COUNT}."
+            exit 1
+          fi
+          {
+            echo "## Changes"
+            echo
+            cat release-notes.md
+          } > release-body.md
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bison \
+            build-essential \
+            ccache \
+            flex \
+            libdrm-dev \
+            libelf-dev \
+            libexpat1-dev \
+            libunwind-dev \
+            meson \
+            ninja-build \
+            pkg-config \
+            python3-mako \
+            python3-ply \
+            python3-yaml \
+            zip
+
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK package
+        run: |
+          sdkmanager "ndk;27.2.12479018"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          sudo ln -s "${ANDROID_HOME}/ndk/27.2.12479018" /opt/android-ndk
+
+      - name: Build driver
+        run: ./build_turnip.sh
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.commits.outputs.tag }}
+        run: |
+          set -euo pipefail
+          TITLE="Turnip SD685 - ${TAG}"
+          ASSET="Turnip-SD685-Winlator11.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes-file release-body.md
+            gh release upload "$TAG" "$ASSET" --clobber
+          else
+            gh release create "$TAG" "$ASSET" \
+              --title "$TITLE" \
+              --notes-file release-body.md
+          fi
