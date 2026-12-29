@@ -5,13 +5,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: '0 2 * * 0'
     inputs:
       force_release:
         description: 'Paksa buat release meski belum 3 commit sejak tag terakhir'
         type: boolean
         default: false
+  schedule:
+    - cron: '0 2 * * 0'
 
 permissions:
   contents: write
