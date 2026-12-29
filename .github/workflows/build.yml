@@ -44,7 +44,7 @@ jobs:
 
       - name: Static checks
         run: |
-          bash -n build_turnip.sh verify_driver.sh release_plan.sh
+          bash -n build_turnip.sh verify_driver.sh release_plan.sh package_wcp.sh
           python3 -c 'import json; json.load(open("meta.json"))'
           g++ -std=c++17 -Wall -Wextra -Werror -fsyntax-only vk_adreno610_probe.cpp
 
@@ -74,7 +74,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: turnip-sd685
-          path: Turnip-SD685-Winlator11.zip
+          path: |
+            Turnip-SD685-Winlator11.zip
+            Turnip-SD685-Winlator11.wcp
 
       - name: Publish release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.plan.outputs.release == 'true'
@@ -82,6 +84,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.plan.outputs.tag }}
         run: |
-          sha256sum Turnip-SD685-Winlator11.zip > SHA256SUMS
-          gh release create "$TAG" Turnip-SD685-Winlator11.zip SHA256SUMS winlator-env.txt \
+          sha256sum Turnip-SD685-Winlator11.zip Turnip-SD685-Winlator11.wcp > SHA256SUMS
+          gh release create "$TAG" Turnip-SD685-Winlator11.zip Turnip-SD685-Winlator11.wcp SHA256SUMS winlator-env.txt presets/env-4gb.txt presets/env-6-8gb.txt presets/dxvk-sd685.conf \
             --target "$GITHUB_SHA" --title "Turnip SD685 $TAG" --notes-file release-notes.md

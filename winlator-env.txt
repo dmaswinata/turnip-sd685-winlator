@@ -1,6 +1,8 @@
 # Variabel lingkungan untuk diagnosa masalah grafis (Turnip / Adreno 610).
 # Tambahkan SATU baris saja di pengaturan Environment Variables container, lalu uji.
 # Ini opsi debug resmi Mesa, bukan penambah FPS yang dijamin.
+# Untuk preset performa harian (bukan debug), lihat presets/env-4gb.txt
+# dan presets/env-6-8gb.txt.
 
 # Cek driver ini benar-benar dipakai (info startup muncul di log)
 TU_DEBUG=startup

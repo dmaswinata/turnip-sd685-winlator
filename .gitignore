@@ -2,5 +2,6 @@ mesa_src/
 mesa_build/
 stage/
 *.zip
+*.wcp
 release-notes.md
 SHA256SUMS

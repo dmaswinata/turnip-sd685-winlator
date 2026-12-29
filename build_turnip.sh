@@ -12,6 +12,7 @@ MESA_DIR="$ROOT/mesa_src"
 BUILD_DIR="$ROOT/mesa_build"
 STAGE="$ROOT/stage"
 OUTPUT_ZIP="$ROOT/Turnip-SD685-Winlator11.zip"
+OUTPUT_WCP="$ROOT/Turnip-SD685-Winlator11.wcp"
 
 for tool in aarch64-linux-android29-clang aarch64-linux-android29-clang++ ld.lld llvm-ar llvm-strip llvm-readelf; do
     [ -x "$TOOLS/$tool" ] || { echo "NDK tidak lengkap/tidak ditemukan di $NDK (set ANDROID_NDK_HOME), kurang: $tool" >&2; exit 1; }
@@ -75,3 +76,9 @@ READELF="$TOOLS/llvm-readelf" "$ROOT/verify_driver.sh" "$STAGE"
 rm -f "$OUTPUT_ZIP"
 zip -q -j "$OUTPUT_ZIP" "$SO" "$STAGE/meta.json"
 echo "Selesai: $OUTPUT_ZIP"
+
+# Winlator .wcp package (same flat layout: .so + meta.json, imported via
+# the Contents menu). Reuses the verified stage; see package_wcp.sh.
+if [ -x "$ROOT/package_wcp.sh" ]; then
+    READELF="$TOOLS/llvm-readelf" "$ROOT/package_wcp.sh" "$STAGE" "$OUTPUT_WCP"
+fi

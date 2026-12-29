@@ -1,0 +1,26 @@
+# SD685 / Adreno 610 preset for 6-8 GB RAM devices (Winlator 11.x)
+# Paste these lines into the container's Environment Variables settings,
+# one variable per line, exactly as written (no "export", no quotes).
+# Remove a line again to go back to the driver default for that variable.
+#
+# Goal on 6-8 GB: lower latency and faster shader compilation than the
+# 4 GB preset, accepting higher memory use. Test per game; if a game
+# stutters or the container is killed, fall back to env-4gb.txt.
+# These are starting points, not guarantees.
+
+# Present mode: mailbox = lowest latency of the tear-free modes, may tear.
+# Use fifo (the default) instead if tearing bothers you.
+MESA_VK_WSI_PRESENT_MODE=mailbox
+
+# Keep Mesa's on-disk shader cache enabled (build uses -Dshader-cache=enabled).
+MESA_SHADER_CACHE_DISABLE=false
+
+# TU_DEBUG is intentionally NOT set here: it is for diagnosis only
+# (see ../winlator-env.txt). Setting it permanently can slow the driver down
+# or change rendering (e.g. noubwc / sysmem).
+
+# --- DXVK (only relevant when the game renders through DXVK/VKD3D) ---
+# Only effective on dxvk-async builds; stock DXVK ignores this variable.
+# With dxvk-async it compiles shaders on background threads to reduce
+# in-game stutter after the cache is warm:
+DXVK_ASYNC=1
