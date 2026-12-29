@@ -2,3 +2,5 @@ mesa_src/
 mesa_build/
 stage/
 *.zip
+release-notes.md
+SHA256SUMS

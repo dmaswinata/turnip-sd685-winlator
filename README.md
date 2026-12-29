@@ -1,15 +1,24 @@
-# Custom Mesa Turnip Driver for Snapdragon 685 (Adreno 610)
+# Turnip Vulkan untuk Snapdragon 685 (Adreno 610)
 
-Custom-compiled **Mesa Freedreno/Turnip** Vulkan driver optimized for **Qualcomm Snapdragon 685 (Adreno 610 GPU)** targeting **Winlator 11.x**.
+Build otomatis **Mesa Turnip** (backend KGSL, ARM64, Android 10+) yang dikemas dalam format Adrenotools.
 
-## Download
-Unduh driver siap pakai (`Turnip-SD685-Winlator11.zip`) melalui halaman **[Releases](../../releases/latest)**, lalu pasang via menu **Adrenotools / Graphics Driver** di Winlator 11.x.
+Ini Mesa upstream tanpa patch performa. Dukungan Adreno 610 sudah ada di Mesa, jadi jangan berharap FPS lebih tinggi dari build Turnip lain dengan versi Mesa yang sama.
 
-## Technical Highlights
-- **Target Architecture:** ARM64 (`aarch64-linux-android29`) cross-compiled on Arch Linux using LLVM/Clang 21 & Meson/Ninja.
-- **Hardware-Specific Tuning:** Custom C++ patch (`sd685_adreno610_opt.patch`) targeting Adreno A610 subgroup alignment and KGSL (`-Dfreedreno-kmds=kgsl`).
-- **Automated Build Pipeline:** Single-directory build system (`build_turnip.sh`) that compiles, strips debug symbols, and packages Adrenotools `meta.json`.
+## Pasang
+1. Unduh `Turnip-SD685-Winlator11.zip` dari [Releases](../../releases/latest). Jangan diekstrak.
+2. Impor di aplikasi yang mendukung driver Adrenotools (mis. Eden, atau fork Winlator Bionic/Cmod dengan driver "Wrapper"). Winlator resmi tidak selalu menyediakan menu impor.
+3. Pilih driver tersebut. Untuk memastikan terpakai, set `TU_DEBUG=startup` dan cek log.
 
-## Build Instructions (Arch Linux)
-1. `chmod +x build_turnip.sh`
-2. `./build_turnip.sh`
+Ada masalah grafik? Lihat [`winlator-env.txt`](winlator-env.txt).
+
+## Build sendiri (Arch Linux)
+Butuh Android NDK, `meson` (>= 1.7), `ninja`, `glslang`, `pkgconf`, `python-mako`, `python-yaml`, `python-packaging`, `flex`, `bison`, `zip`.
+
+```bash
+ANDROID_NDK_HOME=/opt/android-ndk ./build_turnip.sh
+```
+
+Versi Mesa dikunci di `MESA_COMMIT`. Untuk mencoba Mesa terbaru: `MESA_REF=main ./build_turnip.sh`.
+
+## Rilis otomatis
+Setiap push ke `main` dibangun oleh GitHub Actions. Jika sudah ada **minimal 3 commit** sejak tag terakhir, release baru dibuat beserta `SHA256SUMS`.
