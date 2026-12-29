@@ -1,0 +1,18 @@
+# Variabel lingkungan untuk diagnosa masalah grafis (Turnip / Adreno 610).
+# Tambahkan SATU baris saja di pengaturan Environment Variables container, lalu uji.
+# Ini opsi debug resmi Mesa, bukan penambah FPS yang dijamin.
+
+# Cek driver ini benar-benar dipakai (info startup muncul di log)
+TU_DEBUG=startup
+
+# Grafik rusak/kotak-kotak: render tanpa tiling (bisa lebih lambat atau lebih cepat)
+TU_DEBUG=sysmem
+
+# Tekstur rusak: matikan kompresi UBWC (biasanya lebih lambat)
+TU_DEBUG=noubwc
+
+# Objek hilang/berkedip: matikan Low Resolution Z
+TU_DEBUG=nolrz
+
+# Artefak acak: flush cache terus-menerus (lambat, hanya untuk tes)
+TU_DEBUG=flushall
