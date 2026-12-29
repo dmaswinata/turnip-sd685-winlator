@@ -11,6 +11,16 @@ Ini Mesa upstream tanpa patch performa. Dukungan Adreno 610 sudah ada di Mesa, j
 
 Ada masalah grafik? Lihat [`winlator-env.txt`](winlator-env.txt).
 
+## Diagnosa GPU
+`vk_adreno610_probe.cpp` menampilkan nama GPU, versi API/driver, ukuran & operasi subgroup, granularity buffer-image, queue family, heap/memory type, dan daftar extension. Berguna untuk memastikan driver Turnip benar-benar aktif dan sesuai target Adreno 610 (subgroup 64).
+
+```bash
+# butuh header Vulkan (mis. paket libvulkan-dev)
+g++ -std=c++17 vk_adreno610_probe.cpp -lvulkan -o turnip_probe
+./turnip_probe
+./turnip_probe --json   # output JSON untuk skrip/diagnosa
+```
+
 ## Build sendiri (Arch Linux)
 Butuh Android NDK, `meson` (>= 1.7), `ninja`, `glslang`, `pkgconf`, `python-mako`, `python-yaml`, `python-packaging`, `flex`, `bison`, `zip`.
 
@@ -21,4 +31,6 @@ ANDROID_NDK_HOME=/opt/android-ndk ./build_turnip.sh
 Versi Mesa dikunci di `MESA_COMMIT`. Untuk mencoba Mesa terbaru: `MESA_REF=main ./build_turnip.sh`.
 
 ## Rilis otomatis
-Setiap push ke `main` dibangun oleh GitHub Actions. Jika sudah ada **minimal 3 commit** sejak tag terakhir, release baru dibuat beserta `SHA256SUMS`.
+Setiap push ke `main` dibangun oleh GitHub Actions. Jika sudah ada **minimal 3 commit** sejak tag terakhir, release baru dibuat beserta `SHA256SUMS`. Build memakai cache `ccache` agar build berikutnya lebih cepat.
+
+Rilis juga bisa dipaksa lewat tab Actions → **Build Turnip driver** → **Run workflow** dengan opsi `force_release` dicentang. Sebelum build, workflow menjalankan pemeriksaan statis (sintaks skrip, validasi `meta.json`, dan kompilasi probe).

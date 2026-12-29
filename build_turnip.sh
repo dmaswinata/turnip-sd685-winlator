@@ -13,7 +13,9 @@ BUILD_DIR="$ROOT/mesa_build"
 STAGE="$ROOT/stage"
 OUTPUT_ZIP="$ROOT/Turnip-SD685-Winlator11.zip"
 
-[ -x "$TOOLS/aarch64-linux-android29-clang" ] || { echo "NDK tidak ditemukan di $NDK (set ANDROID_NDK_HOME)" >&2; exit 1; }
+for tool in aarch64-linux-android29-clang aarch64-linux-android29-clang++ ld.lld llvm-ar llvm-strip llvm-readelf; do
+    [ -x "$TOOLS/$tool" ] || { echo "NDK tidak lengkap/tidak ditemukan di $NDK (set ANDROID_NDK_HOME), kurang: $tool" >&2; exit 1; }
+done
 for cmd in git meson ninja glslangValidator pkg-config python3 zip; do
     command -v "$cmd" >/dev/null || { echo "Perintah '$cmd' belum terpasang" >&2; exit 1; }
 done
@@ -37,8 +39,8 @@ cat > "$STAGE/cross.ini" <<INI
 ar = '$TOOLS/llvm-ar'
 c = [$CCACHE'$TOOLS/aarch64-linux-android29-clang']
 cpp = [$CCACHE'$TOOLS/aarch64-linux-android29-clang++', '-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-static-libstdc++', '-Wno-c++11-narrowing']
-c_ld = 'lld'
-cpp_ld = 'lld'
+c_ld = '$TOOLS/ld.lld'
+cpp_ld = '$TOOLS/ld.lld'
 strip = '$TOOLS/llvm-strip'
 pkg-config = ['env', 'PKG_CONFIG_LIBDIR=$STAGE/no-pkgconfig', 'pkg-config']
 
