@@ -70,9 +70,9 @@ jobs:
           assert triggers["schedule"][0]["cron"] == "0 2 * * 0"
           assert triggers["workflow_dispatch"]["inputs"]["latest_mesa"]["default"] == "false"
           build = next(step for step in workflow["jobs"]["build"]["steps"] if step.get("name") == "Build and verify driver")
-          assert build["env"]["MESA_REF"] == "${{ (github.event_name == 'schedule' || inputs.latest_mesa) && 'main' || '' }}"
+          assert build["env"]["MESA_REF"] == "${{ (github.event_name == 'schedule' || github.event.inputs.latest_mesa == 'true') && 'main' || '' }}"
           publish = next(step for step in workflow["jobs"]["build"]["steps"] if step.get("name") == "Publish release")
-          assert "inputs.latest_mesa != true" in publish["if"]
+          assert "github.event.inputs.latest_mesa != 'true'" in publish["if"]
           PY
 
       - uses: android-actions/setup-android@v3
@@ -89,14 +89,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ccache
-          key: ${{ runner.os }}-ccache-${{ hashFiles('MESA_COMMIT', 'build_turnip.sh', 'patches/**') }}-${{ (github.event_name == 'schedule' || inputs.latest_mesa) && 'mesa-main' || 'pinned' }}
+          key: ${{ runner.os }}-ccache-${{ hashFiles('MESA_COMMIT', 'build_turnip.sh', 'patches/**') }}-${{ (github.event_name == 'schedule' || github.event.inputs.latest_mesa == 'true') && 'mesa-main' || 'pinned' }}
           restore-keys: |
             ${{ runner.os }}-ccache-
 
       - name: Build and verify driver
         env:
-          MESA_REF: ${{ (github.event_name == 'schedule' || inputs.latest_mesa) && 'main' || '' }}
-          PACKAGE_VERSION: ${{ (github.event_name == 'schedule' || inputs.latest_mesa) && format('mesa-main-{0}', github.run_number) || steps.plan.outputs.version }}
+          MESA_REF: ${{ (github.event_name == 'schedule' || github.event.inputs.latest_mesa == 'true') && 'main' || '' }}
+          PACKAGE_VERSION: ${{ (github.event_name == 'schedule' || github.event.inputs.latest_mesa == 'true') && format('mesa-main-{0}', github.run_number) || steps.plan.outputs.version }}
         run: ./build_turnip.sh
 
       - uses: actions/upload-artifact@v4
@@ -107,7 +107,7 @@ jobs:
             Turnip-SD685-Winlator11.wcp
 
       - name: Publish release
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule' && inputs.latest_mesa != true && steps.plan.outputs.release == 'true'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule' && github.event.inputs.latest_mesa != 'true' && steps.plan.outputs.release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.plan.outputs.tag }}
