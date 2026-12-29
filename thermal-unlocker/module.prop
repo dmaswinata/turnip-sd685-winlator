@@ -1,0 +1,6 @@
+id=sd685-perf
+name=SD685 Thermal Unlocker & CPU Clock
+version=1.0
+versionCode=10000
+author=turnip-sd685-winlator
+description=Unlock thermal throttling and set CPU clock limits for Snapdragon 685 / Adreno 610
