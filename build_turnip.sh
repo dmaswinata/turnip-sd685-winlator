@@ -38,7 +38,7 @@ cat > "$STAGE/cross.ini" <<INI
 [binaries]
 ar = '$TOOLS/llvm-ar'
 c = [$CCACHE'$TOOLS/aarch64-linux-android29-clang']
-cpp = [$CCACHE'$TOOLS/aarch64-linux-android29-clang++', '-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-static-libstdc++', '-Wno-c++11-narrowing']
+cpp = [$CCACHE'$TOOLS/aarch64-linux-android29-clang++', '-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '--start-no-unused-arguments', '-static-libstdc++', '--end-no-unused-arguments', '-Wno-c++11-narrowing']
 c_ld = '$TOOLS/ld.lld'
 cpp_ld = '$TOOLS/ld.lld'
 strip = '$TOOLS/llvm-strip'
