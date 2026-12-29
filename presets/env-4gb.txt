@@ -13,6 +13,8 @@ MESA_VK_WSI_PRESENT_MODE=fifo
 # Keep Mesa's on-disk shader cache enabled (build uses -Dshader-cache=enabled).
 # First run of a game is slower while shaders compile; later runs reuse them.
 MESA_SHADER_CACHE_DISABLE=false
+# Cap disk usage for smaller devices; evicted shaders may need recompiling.
+MESA_SHADER_CACHE_MAX_SIZE=512M
 
 # Pin the shader cache inside the container home so it survives container
 # resets only if the home folder is kept. Comment out to use the default

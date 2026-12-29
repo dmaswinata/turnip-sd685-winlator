@@ -70,14 +70,19 @@ Variables settings. Remove a line to return to the driver default.
 
 | Preset | File | Highlights |
 |---|---|---|
-| 4 GB RAM | `presets/env-4gb.txt` | `MESA_VK_WSI_PRESENT_MODE=fifo`, shader cache on, conservative DXVK thread count |
-| 6–8 GB RAM | `presets/env-6-8gb.txt` | `MESA_VK_WSI_PRESENT_MODE=mailbox` (lower latency, may tear), `DXVK_ASYNC=1` |
+| 4 GB RAM | `presets/env-4gb.txt` | `MESA_VK_WSI_PRESENT_MODE=fifo`, 512 MB shader cache, conservative DXVK thread count |
+| 6–8 GB RAM | `presets/env-6-8gb.txt` | `MESA_VK_WSI_PRESENT_MODE=mailbox` (lower latency, may tear), 2 GB shader cache, `DXVK_ASYNC=1` |
 
 Notes: `mailbox` trades possible tearing for lower latency — if it
 bothers you, use `fifo`. `DXVK_ASYNC=1` only takes effect on
-dxvk-async builds; stock DXVK ignores it. The shader cache
+dxvk-async builds; stock DXVK ignores it. The Mesa shader cache
 (`MESA_SHADER_CACHE_DISABLE=false`) makes first runs slower and later
-runs faster; the build enables it by default.
+runs faster; the build enables it by default. The RAM presets cap its
+disk use with `MESA_SHADER_CACHE_MAX_SIZE` (512 MB for 4 GB devices,
+2 GB for 6–8 GB). Cache entries can be recompiled if evicted; keep the
+Winlator container's home/cache data between sessions to benefit from
+warm runs. To use another persistent location, set
+`MESA_SHADER_CACHE_DIR` as shown in the 4 GB preset.
 
 ### DXVK (`presets/dxvk-sd685.conf`)
 

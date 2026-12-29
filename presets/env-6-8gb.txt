@@ -14,6 +14,8 @@ MESA_VK_WSI_PRESENT_MODE=mailbox
 
 # Keep Mesa's on-disk shader cache enabled (build uses -Dshader-cache=enabled).
 MESA_SHADER_CACHE_DISABLE=false
+# Allow more cached shaders before Mesa evicts older entries.
+MESA_SHADER_CACHE_MAX_SIZE=2G
 
 # TU_DEBUG is intentionally NOT set here: it is for diagnosis only
 # (see ../winlator-env.txt). Setting it permanently can slow the driver down
