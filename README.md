@@ -30,6 +30,12 @@ ANDROID_NDK_HOME=/opt/android-ndk ./build_turnip.sh
 
 Versi Mesa dikunci di `MESA_COMMIT`. Untuk mencoba Mesa terbaru: `MESA_REF=main ./build_turnip.sh`.
 
+## Thermal Unlocker & CPU Clock
+Repo ini juga menyertakan modul Magisk ringkas `thermal-unlocker/` untuk Snapdragon 685 / Adreno 610:
+- `service.sh` membersihkan state cooling device (`cur_state = 0`) untuk mematikan thermal throttling.
+- `cpu_clock_limit.conf` menetapkan limit max CPU (policy0/policy1 = 2.8 GHz, policy2/policy3 = 1.9 GHz).
+Pasang modul ini lewat Magisk, lalu reboot.
+
 ## Rilis otomatis
 Setiap push ke `main` dibangun oleh GitHub Actions. Jika sudah ada **minimal 3 commit** sejak tag terakhir, release baru dibuat beserta `SHA256SUMS`. Build memakai cache `ccache` agar build berikutnya lebih cepat.
 
