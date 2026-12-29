@@ -29,6 +29,14 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Cache Mesa source
+        uses: actions/cache@v4
+        with:
+          path: mesa_src
+          key: ${{ runner.os }}-mesa-${{ hashFiles('MESA_COMMIT') }}
+          restore-keys: |
+            ${{ runner.os }}-mesa-
+
       - name: Plan release
         id: plan
         env:
